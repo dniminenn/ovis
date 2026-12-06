@@ -74,8 +74,10 @@ describe("collapsed Codex tool summaries", () => {
   ].join("\n");
 
   it("binds complete commentary before a collapsed tool summary", () => {
-    for (const summary of ["1 tool call · Ran inspect-records", "4 tool calls · Ran inspect-records", "Ran 1 command", "Ran 5 commands"]) {
-      expect(matchCodexTranscript(collapsed(`    ▸ ${summary}`), [candidate("own", progress)])).toBe("own");
+    // as Codex 0.174 draws them during a run: one call shows its own label, a search group "⌕", an opened group "▾"
+    for (const summary of ["▸ Running inspect-records", "▸ Ran inspect-records", "▸ Edited codex.ts", "▸ 4 tool calls · Running inspect-records",
+      "▸ Ran 5 commands", "⌕ Searched codex collapsed summary", "▾ 4 tool calls · Ran inspect-records"]) {
+      expect(matchCodexTranscript(collapsed(`    ${summary}`), [candidate("own", progress)])).toBe("own");
     }
   });
 
@@ -89,6 +91,7 @@ describe("collapsed Codex tool summaries", () => {
     const summary = "    ▸ 4 tool calls · Ran inspect-records";
     expect(matchCodexTranscript(collapsed(summary), [candidate("own", progress), candidate("other", progress)])).toBeNull();
     expect(matchCodexTranscript(collapsed(summary, progress.slice(12)), [candidate("own", progress)])).toBeNull();
-    expect(matchCodexTranscript(collapsed("    ▸ additional answer text"), [candidate("own", progress)])).toBeNull();
+    // a triangle in the answer itself wraps at the answer's own two-space indent: still answer text
+    expect(matchCodexTranscript(collapsed("  ▸ additional answer text"), [candidate("own", progress)])).toBeNull();
   });
 });
